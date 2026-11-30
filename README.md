@@ -27,3 +27,7 @@ docker compose down
 The log volume persists between runs. See the [incident scenarios](docs/incidents.md), [trace notes](jaeger/README.md) and [log storage notes](elasticsearch/README.md).
 
 [Maintainer website](https://seyfullahbilgic.com)
+
+## Validation
+
+GitHub Actions runs the Compose stack and checks the app response, the Prometheus scrape, the Jaeger span chain, the indexed Elasticsearch log, Grafana dashboard provisioning and Alertmanager readiness. To repeat the check locally after starting the lab, run `bash tests/stack.sh`. Export any custom port variables before running the test.

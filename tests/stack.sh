@@ -49,10 +49,26 @@ assert any(float(row["value"][1]) >= 42 for row in data["data"]["result"])
 retry verify_trace
 retry verify_log
 retry verify_metrics
-curl -fsS "$grafana/api/dashboards/uid/lab" | python3 -c '
+verify_dashboard() {
+  curl -fsS "$grafana/api/dashboards/uid/lab" 2>/dev/null | python3 -c '
 import json,sys
 d=json.load(sys.stdin)["dashboard"]
 assert d["title"] == "Synthetic application"
 assert len(d["panels"]) == 12
 '
+}
+retry verify_dashboard
+verify_grafana_traces() {
+  curl -fsS --max-time 8 -H 'Content-Type: application/json' \
+    -d '{"from":"now-5m","to":"now","queries":[{"refId":"A","datasource":{"type":"jaeger","uid":"jaeger"},"queryType":"search","service":"demo","limit":20}]}' \
+    "$grafana/api/ds/query" 2>/dev/null | python3 -c '
+import json,sys
+try:
+    result = json.load(sys.stdin)["results"]["A"]
+    assert any(frame.get("data", {}).get("values") for frame in result["frames"])
+except (ValueError, KeyError, AssertionError):
+    raise SystemExit(1)
+'
+}
+retry verify_grafana_traces
 echo 'Live metrics, cross-service trace, indexed log, dashboard and alertmanager passed'
