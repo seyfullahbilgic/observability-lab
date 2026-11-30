@@ -1,5 +1,7 @@
 # Observability Lab
 
+[![Main CI](https://github.com/seyfullahbilgic/observability-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/seyfullahbilgic/observability-lab/actions/workflows/ci.yml?query=branch%3Amain)
+
 Run a local synthetic service and follow its metrics, structured logs and traces through Grafana, Prometheus, OpenTelemetry, Jaeger and Elastic Stack.
 
 ## Run the lab
@@ -31,3 +33,7 @@ The log volume persists between runs. See the [incident scenarios](docs/incident
 ## Validation
 
 GitHub Actions runs the Compose stack and checks the app response, the Prometheus scrape, the Jaeger span chain, the indexed Elasticsearch log, Grafana dashboard provisioning and Alertmanager readiness. To repeat the check locally after starting the lab, run `bash tests/stack.sh`. Export any custom port variables before running the test.
+
+## License
+
+[MIT](LICENSE)
