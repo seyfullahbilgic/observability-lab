@@ -1,0 +1,4 @@
+route:
+  receiver: lab
+receivers:
+  - name: lab
