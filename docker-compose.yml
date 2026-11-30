@@ -24,7 +24,7 @@ services:
       - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
     ports: ["127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"]
   grafana:
-    image: grafana/grafana:12.3.2
+    image: grafana/grafana:13.3.2
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
