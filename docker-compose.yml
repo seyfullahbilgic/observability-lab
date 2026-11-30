@@ -1,13 +1,13 @@
 services:
   app:
-    image: python:3.12.12-slim
+    image: python:3.15.1-slim
     command: python -u /lab/app.py
     volumes:
       - ./examples:/lab:ro
       - logs:/telemetry
     ports: ["127.0.0.1:${APP_PORT:-8080}:8080"]
   provider:
-    image: python:3.12.12-slim
+    image: python:3.15.1-slim
     command: python -u /lab/app.py
     environment:
       SERVICE_MODE: provider
