@@ -21,6 +21,8 @@ jobs:
         run: docker compose up -d
       - name: Verify telemetry integrations
         run: bash tests/stack.sh
+      - name: Verify latency and alert recovery
+        run: bash tests/incident.sh
       - name: Inspect services on failure
         if: failure()
         run: docker compose ps -a && docker compose logs --tail=25
