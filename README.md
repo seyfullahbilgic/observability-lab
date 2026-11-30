@@ -16,7 +16,7 @@ for i in $(seq 1 30); do
 done
 ```
 
-Open Grafana at [localhost:3000](http://localhost:3000/d/lab) and find the Synthetic application dashboard. Metrics include request rate, error rate, latency, process CPU, peak RAM, scrape availability and simulated LLM usage. Open Jaeger at [localhost:16686](http://localhost:16686) and search for service `demo`. Use the trace ID from an app response to correlate the span with logs.
+Open Grafana at [localhost:3000](http://localhost:3000/d/lab) and find the Synthetic application dashboard. Metrics include request rate, error rate, latency, process CPU, resident RAM, scrape availability and simulated LLM usage. Open Jaeger at [localhost:16686](http://localhost:16686) and search for service `demo`. The dashboard lists recent demo traces. Open a `/llm` trace in Grafana Explore or Jaeger to inspect its two service spans. Use the trace ID from an app response to correlate the span with logs.
 
 ```sh
 curl -fsS 'http://localhost:9200/lab-events/_search?size=2'

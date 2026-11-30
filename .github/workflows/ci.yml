@@ -12,3 +12,18 @@ jobs:
       - run: bash tests/smoke.sh
       - name: Scan Git history
         run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.0 git /repo --redact=100 --log-opts="--all"
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start local lab
+        run: docker compose up -d
+      - name: Verify telemetry integrations
+        run: bash tests/stack.sh
+      - name: Inspect services on failure
+        if: failure()
+        run: docker compose ps -a && docker compose logs --tail=25
+      - name: Stop local lab
+        if: always()
+        run: docker compose down -v

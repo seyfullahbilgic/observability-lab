@@ -6,6 +6,13 @@ services:
       - ./examples:/lab:ro
       - logs:/telemetry
     ports: ["127.0.0.1:${APP_PORT:-8080}:8080"]
+  provider:
+    image: python:3.12.12-slim
+    command: python -u /lab/app.py
+    environment:
+      SERVICE_MODE: provider
+    volumes:
+      - ./examples:/lab:ro
   prometheus:
     image: prom/prometheus:v3.5.0
     volumes:

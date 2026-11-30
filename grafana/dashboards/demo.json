@@ -136,7 +136,7 @@
     },
     {
       "id": 7,
-      "title": "Peak process RAM (MiB)",
+      "title": "Process RAM (MiB)",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
@@ -230,8 +230,31 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Open [Grafana Explore](/explore), select **Jaeger**, and search for service **demo**. Trace IDs also appear in application responses and Elasticsearch logs."
+        "content": "Generate requests to **/llm** to see a trace crossing the demo and synthetic-provider services. Use the trace ID from the results to inspect both spans in [Grafana Explore](/explore) with the Jaeger data source."
       }
+    },
+    {
+      "id": 12,
+      "title": "Recent demo traces",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 24,
+        "h": 12
+      },
+      "datasource": {
+        "uid": "jaeger",
+        "type": "jaeger"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "search",
+          "service": "demo",
+          "limit": 20
+        }
+      ]
     }
   ]
 }
