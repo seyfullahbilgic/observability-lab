@@ -16,3 +16,11 @@ With the local stack running, execute `bash tests/stack.sh` and then `bash tests
 - Recovery to `up{job="demo"} == 1` and removal of the active alarm after restart.
 
 In Grafana, correlate Service availability with the alarm timestamps. Compare provider mean latency with P95 and P99 of the service histogram. The provider and end-to-end latency panels measure different parts of a request. If a lab request is still failing after recovery, inspect its Jaeger trace and search Elasticsearch for the same trace ID.
+
+## Verify recovery manually
+
+After running `docker compose start app` in the local lab, confirm all three signals:
+
+1. **HTTP:** Run `curl -sS --max-time 5 -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/` and expect `200`. Use your configured app port if it differs from the default.
+2. **Prometheus:** In Grafana Explore, select the Prometheus data source and run `up{job="demo"}` as an instant query. Expect the value `1`.
+3. **Alertmanager:** Open [Alertmanager](http://localhost:9093) and confirm `DemoUnavailable` is no longer active. If it still appears immediately after restarting the app, allow time for the next scrape and rule evaluation, then check again.
