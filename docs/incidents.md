@@ -24,3 +24,7 @@ After running `docker compose start app` in the local lab, confirm all three sig
 1. **HTTP:** Run `curl -sS --max-time 5 -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/` and expect `200`. Use your configured app port if it differs from the default.
 2. **Prometheus:** In Grafana Explore, select the Prometheus data source and run `up{job="demo"}` as an instant query. Expect the value `1`.
 3. **Alertmanager:** Open [Alertmanager](http://localhost:9093) and confirm `DemoUnavailable` is no longer active. If it still appears immediately after restarting the app, allow time for the next scrape and rule evaluation, then check again.
+
+### Optional: verify the downstream request
+
+After the app restarts, run `curl -fsS --max-time 10 http://127.0.0.1:8080/llm` (use your configured app port if different). Expect HTTP `200` and a JSON response with `status: 200` and a non-empty `trace_id`. Unlike `/`, `/llm` calls the synthetic provider, so this checks that the app can complete a downstream request, not just respond to a basic health check.
