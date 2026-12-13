@@ -56,3 +56,27 @@ docker compose start app
 retry query 'up{job="demo"}' 1
 retry alert_state resolved
 echo 'Scrapes recovered and the alert resolved'
+python3 - "$app/llm" <<'PY'
+import json
+import re
+import sys
+from urllib.error import URLError
+from urllib.request import urlopen
+
+url = sys.argv[1]
+try:
+    with urlopen(url, timeout=10) as response:
+        if response.status != 200 or response.geturl() != url:
+            sys.exit("LLM recovery: expected a direct HTTP 200 from /llm")
+        event = json.load(response)
+except (URLError, OSError, ValueError) as exc:
+    sys.exit(f"LLM recovery: /llm request or JSON parsing failed: {exc}")
+
+if not isinstance(event, dict) or event.get("status") != 200:
+    sys.exit("LLM recovery: expected JSON status 200")
+trace_id = event.get("trace_id")
+if (not isinstance(trace_id, str) or not re.fullmatch(r"[0-9a-f]{32}", trace_id)
+        or trace_id == "0" * 32):
+    sys.exit("LLM recovery: expected a valid trace ID")
+PY
+echo 'Downstream /llm request recovered with a valid trace ID'
