@@ -28,3 +28,19 @@ After running `docker compose start app` in the local lab, confirm all three sig
 ### Optional: verify the downstream request
 
 After the app restarts, run `curl -fsS --max-time 10 http://127.0.0.1:8080/llm` (use your configured app port if different). Expect HTTP `200` and a JSON response with `status: 200` and a non-empty `trace_id`. Unlike `/`, `/llm` calls the synthetic provider, so this checks that the app can complete a downstream request, not just respond to a basic health check.
+
+## Reproduce a downstream provider outage
+
+In the local lab, start with both `app` and `provider` running. Use the configured app port if it differs from the default:
+
+```sh
+app="http://127.0.0.1:${APP_PORT:-8080}"
+curl -sS --max-time 5 -o /dev/null -w '%{http_code}\n' "$app/llm"  # 200 before the outage
+docker compose stop provider
+curl -sS --max-time 5 -o /dev/null -w '%{http_code}\n' "$app/"     # 200: app is still reachable
+curl -sS --max-time 5 -o /dev/null -w '%{http_code}\n' "$app/llm"  # 500: provider call failed
+docker compose start provider
+curl -fsS --max-time 5 --retry 5 --retry-delay 1 "$app/llm"          # 200 with a trace_id
+```
+
+A successful response from `/` does not prove that `/llm` works. Check the endpoint that actually calls the dependency, and confirm that it recovers after restarting the provider. This exercise stops only the lab's synthetic provider, not the app or any external service.
