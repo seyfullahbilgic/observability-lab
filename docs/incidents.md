@@ -8,12 +8,17 @@
 
 ## Reproduce a scrape outage
 
-With the local stack running, execute `bash tests/stack.sh` and then `bash tests/incident.sh`. The incident test generates twelve synthetic provider requests and twelve slow requests before stopping only the lab app. It checks:
+With the local stack running, execute `bash tests/stack.sh` and then `bash tests/incident.sh`. The incident test generates twelve synthetic provider requests and twelve slow requests, then exercises two independent outages: the lab app first, followed by its synthetic provider. It checks:
 
 - At least 504 synthetic LLM tokens and provider mean latency of at least 50 ms.
 - P95 and P99 of at least 250 ms during the mixed load. Histogram buckets approximate quantiles.
 - An active `DemoUnavailable` alarm received through Alertmanager's API after the scrape outage.
-- Recovery to `up{job="demo"} == 1` and removal of the active alarm after restart.
+- Recovery to `up{job="demo"} == 1` and removal of the active alarm after the app restarts.
+- A direct HTTP `200` from `/llm`, JSON `status: 200`, and a valid trace ID after app recovery.
+- With only the provider stopped, HTTP `200` from `/` but HTTP `500` from `/llm`.
+- After restarting the provider, `/llm` returns direct HTTP `200` and JSON `status: 200` with a valid, non-zero, 32-character lowercase hexadecimal trace ID; `/` still returns `200`.
+
+The test retries recovery checks and restores both lab services on exit. These are synthetic lab incidents; no external provider is stopped.
 
 In Grafana, correlate Service availability with the alarm timestamps. Compare provider mean latency with P95 and P99 of the service histogram. The provider and end-to-end latency panels measure different parts of a request. If a lab request is still failing after recovery, inspect its Jaeger trace and search Elasticsearch for the same trace ID.
 
