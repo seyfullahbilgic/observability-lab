@@ -32,7 +32,18 @@ The log volume persists between runs. See the [incident scenarios](docs/incident
 
 ## Validation
 
-GitHub Actions runs the Compose stack and checks the app response, the Prometheus scrape, the Jaeger span chain, the indexed Elasticsearch log, Grafana dashboard provisioning and Alertmanager readiness. To repeat the check locally after starting the lab, run `bash tests/stack.sh`. Export any custom port variables before running the test.
+GitHub Actions starts the Compose stack and runs two complementary checks. To repeat them locally, export any custom port variables before starting the lab and run:
+
+```sh
+docker compose up -d
+bash tests/stack.sh
+bash tests/incident.sh
+```
+
+- `tests/stack.sh` verifies telemetry integrations: the app response, Prometheus scrape, Jaeger span chain, indexed Elasticsearch log, Grafana dashboard provisioning and Alertmanager readiness.
+- `tests/incident.sh` verifies simulated latency and alert recovery, then stops only the synthetic downstream provider to check that `/` remains HTTP `200` while `/llm` returns `500`. After restarting the provider, it checks HTTP `200` and a valid trace ID from `/llm`. The test restores both lab services on exit.
+
+See the [incident scenarios](docs/incidents.md) for expected signals and manual recovery checks. These tests use only the local synthetic lab, not production services.
 
 ## License
 
