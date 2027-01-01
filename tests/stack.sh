@@ -35,7 +35,23 @@ except (ValueError, KeyError, IndexError, AssertionError):
 }
 verify_log() {
   curl -fsS --max-time 5 "$elastic/lab-events/_search?q=trace_id:$trace_id" 2>/dev/null |
-    python3 -c 'import json,sys; s=sys.stdin.read(); sys.exit(not (s and json.loads(s)["hits"]["hits"]))'
+    python3 -c '
+import json, sys
+try:
+    hits = json.load(sys.stdin)["hits"]["hits"]
+except (ValueError, KeyError, TypeError):
+    raise SystemExit(1)
+if not isinstance(hits, list):
+    raise SystemExit(1)
+for hit in hits:
+    source = hit.get("_source") if isinstance(hit, dict) else None
+    if (isinstance(source, dict)
+            and source.get("trace_id") == sys.argv[1]
+            and source.get("path") == "/llm"
+            and source.get("status") == 200):
+        raise SystemExit(0)
+raise SystemExit(1)
+' "$trace_id"
 }
 verify_metrics() {
   docker compose exec -T app python -c '
